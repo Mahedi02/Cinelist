@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Watch Episode</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: black;
+        color: white;
+      }
+      .player {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: black;
+      }
+      .back {
+        position: fixed;
+        left: 16px;
+        top: 16px;
+        z-index: 10;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 8px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+      }
+      .loading {
+        text-align: center;
+        padding: 50px;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="back" href="javascript:history.back()">← Back</a>
+    <div class="loading" id="loading">Loading episode...</div>
+    <div class="player" id="player" style="display: none">
+      <video id="video" controls autoplay>
+        Your browser does not support the video tag.
+      </video>
+    </div>
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      const episodeId = urlParams.get("episode");
+
+      if (!episodeId) {
+        document.getElementById("loading").innerText = "No episode specified.";
+      } else {
+        fetch(`/api/episodes/${episodeId}`)
+          .then((res) => res.json())
+          .then((episode) => {
+            document.title = `Watch - ${episode.title}`;
+            document.getElementById("video").src = episode.video_url;
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("player").style.display = "flex";
+            const v = document.getElementById("video");
+            v.play().catch(() => {});
+          })
+          .catch((err) => {
+            console.error(err);
+            document.getElementById("loading").innerText =
+              "Error loading episode.";
+          });
+      }
+    </script>
+  </body>
+</html>

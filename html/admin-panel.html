@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Admin Panel - CineList</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        background-color: #141414;
+        color: #fff;
+        padding: 20px;
+      }
+
+      .navbar {
+        height: 25px;
+        position: fixed;
+        top: 20px;
+        width: 100%;
+        padding: 18px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: transparent;
+        z-index: 10;
+      }
+
+      .navbar .logo {
+        cursor: pointer;
+        width: 200px;
+        text-align: center;
+        font-family: "poppins", sans-serif;
+        color: white;
+        text-decoration: none;
+        font-weight: 900;
+        font-size: 24px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 80px auto 20px;
+      }
+
+      .tabs {
+        display: flex;
+        margin-bottom: 20px;
+      }
+
+      .tab {
+        background: #1a1f2e;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        cursor: pointer;
+        border-radius: 5px 5px 0 0;
+        margin-right: 5px;
+      }
+
+      .tab.active {
+        background: #e50914;
+      }
+
+      .tab-content {
+        background: #1a1f2e;
+        padding: 20px;
+        border-radius: 0 5px 5px 5px;
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .btn {
+        background: #e50914;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+      }
+
+      .btn:hover {
+        background: #f40612;
+      }
+
+      .btn-danger {
+        background: #dc3545;
+      }
+
+      .btn-danger:hover {
+        background: #c82333;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #333;
+        border-radius: 5px;
+        background: #2a2a2a;
+        color: #fff;
+      }
+
+      .form-group textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+
+      th,
+      td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #333;
+      }
+
+      th {
+        background: #333;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+
+      .modal-content {
+        background: #1a1f2e;
+        margin: 5% auto;
+        padding: 20px;
+        border-radius: 5px;
+        width: 50%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+
+      .close {
+        float: right;
+        cursor: pointer;
+        font-size: 20px;
+      }
+
+      .admin-status {
+        background: #1a1f2e;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="navbar">
+      <a href="/html/movies.html" class="logo">CineList</a>
+      <div>
+        <button class="btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <h1>CineList Admin Panel</h1>
+
+      <div class="admin-status">
+        <h3>Admin Status</h3>
+        <p id="admin-status">Checking...</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('users')">
+          Manage Users
+        </button>
+        <button class="tab" onclick="showTab('content')">Manage Content</button>
+      </div>
+
+      <!-- Users Tab -->
+      <div id="users-tab" class="tab-content active">
+        <h3>Users</h3>
+        <button class="btn" onclick="openAddUserModal()">Add New User</button>
+        <table id="users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Email</th>
+              <th>Display Name</th>
+              <th>Role</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Content Tab -->
+      <div id="content-tab" class="tab-content">
+        <h3>Movies & Series</h3>
+        <button class="btn" onclick="openAddContentModal()">
+          Add New Content
+        </button>
+        <table id="content-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Year</th>
+              <th>Genre</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="add-user-modal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('add-user-modal')"
+          >&times;</span
+        >
+        <h3>Add New User</h3>
+        <form id="add-user-form">
+          <div class="form-group">
+            <label for="user-email">Email:</label>
+            <input type="email" id="user-email" required />
+          </div>
+          <div class="form-group">
+            <label for="user-password">Password:</label>
+            <input type="password" id="user-password" required />
+          </div>
+          <div class="form-group">
+            <label for="user-display-name">Display Name:</label>
+            <input type="text" id="user-display-name" required />
+          </div>
+          <div class="form-group">
+            <label for="user-role">Role:</label>
+            <select id="user-role" required>
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+              <option value="superadmin">Superadmin</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">Add User</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Change Role Modal -->
+    <div id="change-role-modal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('change-role-modal')"
+          >&times;</span
+        >
+        <h3>Change User Role</h3>
+        <p id="change-role-user-info"></p>
+        <form id="change-role-form">
+          <input type="hidden" id="change-role-user-id" />
+          <div class="form-group">
+            <label for="change-role-select">New Role:</label>
+            <select id="change-role-select" required>
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+              <option value="superadmin">Superadmin</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">Change Role</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add Content Modal -->
+    <div id="add-content-modal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('add-content-modal')"
+          >&times;</span
+        >
+        <h3>Add New Content</h3>
+        <form id="add-content-form">
+          <div class="form-group">
+            <label for="content-slug">Slug:</label>
+            <input type="text" id="content-slug" required />
+          </div>
+          <div class="form-group">
+            <label for="content-title">Title:</label>
+            <input type="text" id="content-title" required />
+          </div>
+          <div class="form-group">
+            <label for="content-description">Description:</label>
+            <textarea id="content-description" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="content-year">Year:</label>
+            <input type="number" id="content-year" required />
+          </div>
+          <div class="form-group">
+            <label for="content-type">Type:</label>
+            <select id="content-type" onchange="toggleDuration()" required>
+              <option value="movie">Movie</option>
+              <option value="series">Series</option>
+            </select>
+          </div>
+          <div class="form-group" id="duration-group">
+            <label for="content-duration">Duration (minutes):</label>
+            <input type="number" id="content-duration" />
+          </div>
+          <div class="form-group">
+            <label for="content-genre">Genre:</label>
+            <input type="text" id="content-genre" required />
+          </div>
+          <div class="form-group">
+            <label for="content-poster">Poster URL:</label>
+            <input
+              type="text"
+              id="content-poster"
+              placeholder="/posters/filename.webp"
+            />
+          </div>
+          <div class="form-group" id="main-trailer-group">
+            <label for="content-trailer">Trailer URL:</label>
+            <input
+              type="text"
+              id="content-trailer"
+              placeholder="/trailers/filename.mp4"
+            />
+          </div>
+
+          <!-- Series Fields -->
+          <div id="series-fields" style="display: none">
+            <h4>Seasons</h4>
+            <button type="button" class="btn" onclick="addSeason()">
+              Add Season
+            </button>
+            <div id="seasons-container"></div>
+          </div>
+
+          <button type="submit" class="btn">Add Content</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Content Modal -->
+    <div id="edit-content-modal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal('edit-content-modal')"
+          >&times;</span
+        >
+        <h3>Edit Content</h3>
+        <form id="edit-content-form">
+          <input type="hidden" id="edit-content-id" />
+          <div class="form-group">
+            <label for="edit-content-slug">Slug:</label>
+            <input type="text" id="edit-content-slug" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-content-title">Title:</label>
+            <input type="text" id="edit-content-title" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-content-description">Description:</label>
+            <textarea id="edit-content-description" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="edit-content-year">Year:</label>
+            <input type="number" id="edit-content-year" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-content-type">Type:</label>
+            <select
+              id="edit-content-type"
+              onchange="toggleEditDuration()"
+              required
+            >
+              <option value="movie">Movie</option>
+              <option value="series">Series</option>
+            </select>
+          </div>
+          <div class="form-group" id="edit-duration-group">
+            <label for="edit-content-duration">Duration (minutes):</label>
+            <input type="number" id="edit-content-duration" />
+          </div>
+          <div class="form-group">
+            <label for="edit-content-genre">Genre:</label>
+            <input type="text" id="edit-content-genre" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-content-poster">Poster URL:</label>
+            <input
+              type="text"
+              id="edit-content-poster"
+              placeholder="/posters/filename.webp"
+            />
+          </div>
+          <div class="form-group">
+            <label for="edit-content-trailer">Trailer URL:</label>
+            <input
+              type="text"
+              id="edit-content-trailer"
+              placeholder="/trailers/filename.mp4"
+            />
+          </div>
+
+          <!-- Edit Series Fields -->
+          <div id="edit-series-fields" style="display: none">
+            <h4>Seasons</h4>
+            <div id="edit-seasons-container"></div>
+          </div>
+
+          <button type="submit" class="btn">Update Content</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let currentUserRole = "";
+
+      async function checkAdmin() {
+        try {
+          const response = await fetch("/api/admin/check");
+          if (response.ok) {
+            const data = await response.json();
+            if (data.isAdmin) {
+              document.getElementById(
+                "admin-status"
+              ).innerHTML = `✅ You are logged in as ${data.role}`;
+              currentUserRole = data.role;
+              loadUsers();
+              loadContent();
+            } else {
+              document.getElementById("admin-status").innerHTML =
+                "❌ You are not an admin";
+              window.location.href = "/html/index.html";
+            }
+          } else {
+            document.getElementById("admin-status").innerHTML =
+              "❌ Error checking admin status";
+            window.location.href = "/html/index.html";
+          }
+        } catch (error) {
+          document.getElementById("admin-status").innerHTML =
+            "❌ Error checking admin status";
+          window.location.href = "/html/index.html";
+        }
+      }
+
+      function showTab(tabName) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((tab) => tab.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((content) => content.classList.remove("active"));
+
+        document
+          .querySelector(`button[onclick="showTab('${tabName}')"]`)
+          .classList.add("active");
+        document.getElementById(`${tabName}-tab`).classList.add("active");
+      }
+
+      async function loadUsers() {
+        try {
+          const response = await fetch("/api/admin/users");
+          if (response.ok) {
+            const users = await response.json();
+            const tbody = document.querySelector("#users-table tbody");
+            tbody.innerHTML = "";
+            users.forEach((user) => {
+              const row = document.createElement("tr");
+              row.innerHTML = `
+                <td>${user.id}</td>
+                <td>${user.email}</td>
+                <td>${user.display_name || ""}</td>
+                <td>${user.role}</td>
+                <td>
+                  <button class="btn" onclick="openChangeRoleModal(${
+                    user.id
+                  }, '${user.role}', '${user.email}')">Change Role</button>
+                  <button class="btn btn-danger" onclick="deleteUser(${
+                    user.id
+                  }, '${user.role}')">Delete</button>
+                </td>
+              `;
+              tbody.appendChild(row);
+            });
+          }
+        } catch (error) {
+          console.error("Error loading users:", error);
+        }
+      }
+
+      async function loadContent() {
+        try {
+          const response = await fetch("/api/admin/movies");
+          if (response.ok) {
+            const content = await response.json();
+            const tbody = document.querySelector("#content-table tbody");
+            tbody.innerHTML = "";
+            content.forEach((item) => {
+              const row = document.createElement("tr");
+              row.innerHTML = `
+                <td>${item.id}</td>
+                <td>${item.title}</td>
+                <td>${item.type}</td>
+                <td>${item.year}</td>
+                <td>${item.genre}</td>
+                <td>
+                  <button class="btn" onclick="editContent(${item.id})">Edit</button>
+                  <button class="btn btn-danger" onclick="deleteContent(${item.id})">Delete</button>
+                </td>
+              `;
+              tbody.appendChild(row);
+            });
+          }
+        } catch (error) {
+          console.error("Error loading content:", error);
+        }
+      }
+
+      function openAddUserModal() {
+        // Limit role options based on current user role
+        const roleSelect = document.getElementById("user-role");
+        roleSelect.innerHTML = '<option value="user">User</option>';
+        if (currentUserRole === "admin" || currentUserRole === "superadmin") {
+          roleSelect.innerHTML += '<option value="admin">Admin</option>';
+        }
+        if (currentUserRole === "superadmin") {
+          roleSelect.innerHTML +=
+            '<option value="superadmin">Superadmin</option>';
+        }
+        document.getElementById("add-user-modal").style.display = "block";
+      }
+
+      function openChangeRoleModal(userId, currentRole, email) {
+        document.getElementById("change-role-user-id").value = userId;
+        document.getElementById(
+          "change-role-user-info"
+        ).textContent = `Changing role for: ${email} (Current: ${currentRole})`;
+        document.getElementById("change-role-select").value = currentRole;
+
+        // Limit role options based on current user role
+        const roleSelect = document.getElementById("change-role-select");
+        const options = roleSelect.querySelectorAll("option");
+        options.forEach((option) => {
+          if (currentUserRole === "admin" && option.value === "superadmin") {
+            option.style.display = "none";
+          } else {
+            option.style.display = "block";
+          }
+        });
+
+        document.getElementById("change-role-modal").style.display = "block";
+      }
+
+      function openAddContentModal() {
+        document.getElementById("add-content-modal").style.display = "block";
+      }
+
+      function closeModal(modalId) {
+        document.getElementById(modalId).style.display = "none";
+      }
+
+      function toggleDuration() {
+        const type = document.getElementById("content-type").value;
+        const durationGroup = document.getElementById("duration-group");
+        const seriesFields = document.getElementById("series-fields");
+        const mainTrailerGroup = document.getElementById("main-trailer-group");
+        durationGroup.style.display = type === "movie" ? "block" : "none";
+        seriesFields.style.display = type === "series" ? "block" : "none";
+        mainTrailerGroup.style.display = type === "movie" ? "block" : "none";
+        document.getElementById("content-duration").required = type === "movie";
+      }
+
+      function toggleEditDuration() {
+        const type = document.getElementById("edit-content-type").value;
+        const durationGroup = document.getElementById("edit-duration-group");
+        const seriesFields = document.getElementById("edit-series-fields");
+        const trailerGroup = document.getElementById(
+          "edit-content-trailer"
+        ).parentElement;
+        durationGroup.style.display = type === "movie" ? "block" : "none";
+        seriesFields.style.display = type === "series" ? "block" : "none";
+        trailerGroup.style.display = type === "movie" ? "block" : "none";
+        document.getElementById("edit-content-duration").required =
+          type === "movie";
+      }
+
+      function addSeason() {
+        const container = document.getElementById("seasons-container");
+        const seasonIndex = container.children.length;
+        const seasonDiv = document.createElement("div");
+        seasonDiv.className = "season-item";
+        seasonDiv.innerHTML = `
+          <h5>Season ${seasonIndex + 1}</h5>
+          <div class="form-group">
+            <label>Season Number:</label>
+            <input type="number" class="season-number" value="${
+              seasonIndex + 1
+            }" required>
+          </div>
+          <div class="form-group">
+            <label>Title:</label>
+            <input type="text" class="season-title" placeholder="Season Title">
+          </div>
+          <div class="form-group">
+            <label>Description:</label>
+            <textarea class="season-description" placeholder="Season Description"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Year:</label>
+            <input type="number" class="season-year">
+          </div>
+          <div class="form-group">
+            <label>Trailer URL:</label>
+            <input type="text" class="season-trailer" placeholder="/trailers/season.mp4">
+          </div>
+          <h6>Episodes</h6>
+          <button type="button" class="btn" onclick="addEpisode(this)">Add Episode</button>
+          <div class="episodes-container"></div>
+          <button type="button" class="btn btn-danger" onclick="removeSeason(this)">Remove Season</button>
+          <hr>
+        `;
+        container.appendChild(seasonDiv);
+      }
+
+      function addEpisode(button) {
+        const episodesContainer = button.nextElementSibling;
+        const episodeIndex = episodesContainer.children.length;
+        const episodeDiv = document.createElement("div");
+        episodeDiv.className = "episode-item";
+        episodeDiv.innerHTML = `
+          <h6>Episode ${episodeIndex + 1}</h6>
+          <div class="form-group">
+            <label>Episode Number:</label>
+            <input type="number" class="episode-number" value="${
+              episodeIndex + 1
+            }" required>
+          </div>
+          <div class="form-group">
+            <label>Title:</label>
+            <input type="text" class="episode-title" required>
+          </div>
+          <div class="form-group">
+            <label>Description:</label>
+            <textarea class="episode-description"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Duration (minutes):</label>
+            <input type="number" class="episode-duration" required>
+          </div>
+          <div class="form-group">
+            <label>Video URL:</label>
+            <input type="text" class="episode-video" placeholder="/videos/episode.mp4" required>
+          </div>
+          <button type="button" class="btn btn-danger" onclick="removeEpisode(this)">Remove Episode</button>
+        `;
+        episodesContainer.appendChild(episodeDiv);
+      }
+
+      function removeSeason(button) {
+        button.parentElement.remove();
+      }
+
+      function removeEpisode(button) {
+        button.parentElement.remove();
+      }
+
+      document
+        .getElementById("add-user-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const formData = {
+            email: document.getElementById("user-email").value,
+            password: document.getElementById("user-password").value,
+            display_name: document.getElementById("user-display-name").value,
+            role: document.getElementById("user-role").value,
+          };
+
+          try {
+            const response = await fetch("/api/admin/users", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(formData),
+            });
+            if (response.ok) {
+              alert("User added successfully");
+              closeModal("add-user-modal");
+              loadUsers();
+              document.getElementById("add-user-form").reset();
+            } else {
+              const error = await response.json();
+              alert("Error: " + error.message);
+            }
+          } catch (error) {
+            alert("Error adding user");
+          }
+        });
+
+      document
+        .getElementById("change-role-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const userId = document.getElementById("change-role-user-id").value;
+          const newRole = document.getElementById("change-role-select").value;
+
+          try {
+            const response = await fetch(`/api/admin/users/${userId}/role`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ role: newRole }),
+            });
+            if (response.ok) {
+              alert("Role changed successfully");
+              closeModal("change-role-modal");
+              loadUsers();
+            } else {
+              const error = await response.json();
+              alert("Error: " + error.message);
+            }
+          } catch (error) {
+            alert("Error changing role");
+          }
+        });
+
+      document
+        .getElementById("add-content-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const type = document.getElementById("content-type").value;
+          const formData = {
+            slug: document.getElementById("content-slug").value,
+            title: document.getElementById("content-title").value,
+            description: document.getElementById("content-description").value,
+            year: parseInt(document.getElementById("content-year").value),
+            type: type,
+            duration:
+              type === "movie"
+                ? parseInt(document.getElementById("content-duration").value)
+                : null,
+            genre: document.getElementById("content-genre").value,
+            poster_url: document.getElementById("content-poster").value,
+            trailer_url:
+              type === "movie"
+                ? document.getElementById("content-trailer").value
+                : null,
+            seasons: [],
+          };
+
+          // Collect seasons data if series
+          if (type === "series") {
+            const seasonItems = document.querySelectorAll(".season-item");
+            seasonItems.forEach((seasonDiv) => {
+              const season = {
+                season_number: parseInt(
+                  seasonDiv.querySelector(".season-number").value
+                ),
+                title: seasonDiv.querySelector(".season-title").value,
+                description: seasonDiv.querySelector(".season-description")
+                  .value,
+                year:
+                  parseInt(seasonDiv.querySelector(".season-year").value) ||
+                  null,
+                trailer_url: seasonDiv.querySelector(".season-trailer").value,
+                episodes: [],
+              };
+
+              const episodeItems = seasonDiv.querySelectorAll(".episode-item");
+              episodeItems.forEach((episodeDiv) => {
+                const episode = {
+                  episode_number: parseInt(
+                    episodeDiv.querySelector(".episode-number").value
+                  ),
+                  title: episodeDiv.querySelector(".episode-title").value,
+                  description: episodeDiv.querySelector(".episode-description")
+                    .value,
+                  duration: parseInt(
+                    episodeDiv.querySelector(".episode-duration").value
+                  ),
+                  video_url: episodeDiv.querySelector(".episode-video").value,
+                };
+                season.episodes.push(episode);
+              });
+
+              formData.seasons.push(season);
+            });
+          }
+
+          try {
+            const response = await fetch("/api/admin/movies", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(formData),
+            });
+            if (response.ok) {
+              alert("Content added successfully");
+              closeModal("add-content-modal");
+              loadContent();
+              document.getElementById("add-content-form").reset();
+              document.getElementById("seasons-container").innerHTML = "";
+              document.getElementById("series-fields").style.display = "none";
+            } else {
+              const error = await response.json();
+              alert("Error: " + error.message);
+            }
+          } catch (error) {
+            alert("Error adding content");
+          }
+        });
+
+      async function deleteUser(userId, userRole) {
+        if (!confirm("Are you sure you want to delete this user?")) return;
+
+        // Check permissions
+        if (currentUserRole === "admin" && userRole !== "user") {
+          alert("Admins can only delete regular users");
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/admin/users/${userId}`, {
+            method: "DELETE",
+          });
+          if (response.ok) {
+            alert("User deleted successfully");
+            loadUsers();
+          } else {
+            const error = await response.json();
+            alert("Error: " + error.message);
+          }
+        } catch (error) {
+          alert("Error deleting user");
+        }
+      }
+
+      async function deleteContent(contentId) {
+        if (!confirm("Are you sure you want to delete this content?")) return;
+
+        try {
+          const response = await fetch(`/api/admin/movies/${contentId}`, {
+            method: "DELETE",
+          });
+          if (response.ok) {
+            alert("Content deleted successfully");
+            loadContent();
+          } else {
+            const error = await response.json();
+            alert("Error: " + error.message);
+          }
+        } catch (error) {
+          alert("Error deleting content");
+        }
+      }
+
+      async function editContent(contentId) {
+        try {
+          const response = await fetch(`/api/admin/movies/${contentId}`);
+          if (response.ok) {
+            const content = await response.json();
+            document.getElementById("edit-content-id").value = content.id;
+            document.getElementById("edit-content-slug").value = content.slug;
+            document.getElementById("edit-content-title").value = content.title;
+            document.getElementById("edit-content-description").value =
+              content.description;
+            document.getElementById("edit-content-year").value = content.year;
+            document.getElementById("edit-content-type").value = content.type;
+            document.getElementById("edit-content-duration").value =
+              content.duration || "";
+            document.getElementById("edit-content-genre").value = content.genre;
+            document.getElementById("edit-content-poster").value =
+              content.poster_url || "";
+            document.getElementById("edit-content-trailer").value =
+              content.trailer_url || "";
+            toggleEditDuration();
+
+            // Load seasons if series
+            if (content.type === "series") {
+              loadEditSeasons(content.id);
+            }
+
+            document.getElementById("edit-content-modal").style.display =
+              "block";
+          }
+        } catch (error) {
+          alert("Error loading content for edit");
+        }
+      }
+
+      async function loadEditSeasons(movieId) {
+        try {
+          const response = await fetch(`/api/movies/${movieId}/seasons`);
+          if (response.ok) {
+            const seasons = await response.json();
+            const container = document.getElementById("edit-seasons-container");
+            container.innerHTML = "";
+
+            seasons.forEach((season, index) => {
+              const seasonDiv = document.createElement("div");
+              seasonDiv.className = "edit-season-item";
+              seasonDiv.innerHTML = `
+                <h5>Season ${season.season_number}</h5>
+                <div class="form-group">
+                  <label>Season Number:</label>
+                  <input type="number" class="edit-season-number" value="${
+                    season.season_number
+                  }" required>
+                </div>
+                <div class="form-group">
+                  <label>Title:</label>
+                  <input type="text" class="edit-season-title" value="${
+                    season.title || ""
+                  }">
+                </div>
+                <div class="form-group">
+                  <label>Description:</label>
+                  <textarea class="edit-season-description">${
+                    season.description || ""
+                  }</textarea>
+                </div>
+                <div class="form-group">
+                  <label>Year:</label>
+                  <input type="number" class="edit-season-year" value="${
+                    season.year || ""
+                  }">
+                </div>
+                <div class="form-group">
+                  <label>Trailer URL:</label>
+                  <input type="text" class="edit-season-trailer" value="${
+                    season.trailer_url || ""
+                  }" placeholder="/trailers/season.mp4">
+                </div>
+                <h6>Episodes:</h6>
+                <button type="button" class="btn" onclick="addEditEpisode(this)">Add Episode</button>
+                <div class="edit-episodes-container"></div>
+                <button type="button" class="btn btn-danger" onclick="removeEditSeason(this)">Remove Season</button>
+                <hr>
+              `;
+              container.appendChild(seasonDiv);
+
+              // Load episodes for this season
+              loadEditEpisodes(
+                season.id,
+                seasonDiv.querySelector(".edit-episodes-container")
+              );
+            });
+
+            // Add button to add new season
+            const addSeasonBtn = document.createElement("button");
+            addSeasonBtn.type = "button";
+            addSeasonBtn.className = "btn";
+            addSeasonBtn.textContent = "Add New Season";
+            addSeasonBtn.onclick = () => addEditSeason(container);
+            container.appendChild(addSeasonBtn);
+          }
+        } catch (error) {
+          console.error("Error loading seasons:", error);
+        }
+      }
+
+      function addEditSeason(container) {
+        const seasonIndex =
+          container.querySelectorAll(".edit-season-item").length + 1;
+        const seasonDiv = document.createElement("div");
+        seasonDiv.className = "edit-season-item";
+        seasonDiv.innerHTML = `
+          <h5>New Season</h5>
+          <div class="form-group">
+            <label>Season Number:</label>
+            <input type="number" class="edit-season-number" value="${seasonIndex}" required>
+          </div>
+          <div class="form-group">
+            <label>Title:</label>
+            <input type="text" class="edit-season-title">
+          </div>
+          <div class="form-group">
+            <label>Description:</label>
+            <textarea class="edit-season-description"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Year:</label>
+            <input type="number" class="edit-season-year">
+          </div>
+          <div class="form-group">
+            <label>Trailer URL:</label>
+            <input type="text" class="edit-season-trailer" placeholder="/trailers/season.mp4">
+          </div>
+          <h6>Episodes:</h6>
+          <button type="button" class="btn" onclick="addEditEpisode(this)">Add Episode</button>
+          <div class="edit-episodes-container"></div>
+          <button type="button" class="btn btn-danger" onclick="removeEditSeason(this)">Remove Season</button>
+          <hr>
+        `;
+        // Insert before the add button
+        const addBtn = container.querySelector("button:last-child");
+        container.insertBefore(seasonDiv, addBtn);
+      }
+
+      function addEditEpisode(button) {
+        const episodesContainer = button.nextElementSibling;
+        const episodeIndex = episodesContainer.children.length + 1;
+        const episodeDiv = document.createElement("div");
+        episodeDiv.className = "edit-episode-item";
+        episodeDiv.innerHTML = `
+          <h6>Episode ${episodeIndex}</h6>
+          <div class="form-group">
+            <label>Episode Number:</label>
+            <input type="number" class="edit-episode-number" value="${episodeIndex}" required>
+          </div>
+          <div class="form-group">
+            <label>Title:</label>
+            <input type="text" class="edit-episode-title" required>
+          </div>
+          <div class="form-group">
+            <label>Description:</label>
+            <textarea class="edit-episode-description"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Duration (minutes):</label>
+            <input type="number" class="edit-episode-duration" required>
+          </div>
+          <div class="form-group">
+            <label>Video URL:</label>
+            <input type="text" class="edit-episode-video" placeholder="/videos/episode.mp4" required>
+          </div>
+          <button type="button" class="btn btn-danger" onclick="removeEditEpisode(this)">Remove Episode</button>
+        `;
+        episodesContainer.appendChild(episodeDiv);
+      }
+
+      function removeEditSeason(button) {
+        button.parentElement.remove();
+      }
+
+      function removeEditEpisode(button) {
+        button.parentElement.remove();
+      }
+
+      async function loadEditEpisodes(seasonId, container) {
+        try {
+          const response = await fetch(`/api/seasons/${seasonId}/episodes`);
+          if (response.ok) {
+            const episodes = await response.json();
+            container.innerHTML = "";
+
+            episodes.forEach((episode) => {
+              const episodeDiv = document.createElement("div");
+              episodeDiv.className = "edit-episode-item";
+              episodeDiv.innerHTML = `
+                <h6>Episode ${episode.episode_number}</h6>
+                <div class="form-group">
+                  <label>Episode Number:</label>
+                  <input type="number" class="edit-episode-number" value="${
+                    episode.episode_number
+                  }" required>
+                </div>
+                <div class="form-group">
+                  <label>Title:</label>
+                  <input type="text" class="edit-episode-title" value="${
+                    episode.title || ""
+                  }" required>
+                </div>
+                <div class="form-group">
+                  <label>Description:</label>
+                  <textarea class="edit-episode-description">${
+                    episode.description || ""
+                  }</textarea>
+                </div>
+                <div class="form-group">
+                  <label>Duration (min):</label>
+                  <input type="number" class="edit-episode-duration" value="${
+                    episode.duration || ""
+                  }">
+                </div>
+                <div class="form-group">
+                  <label>Video URL:</label>
+                  <input type="text" class="edit-episode-video" value="${
+                    episode.video_url || ""
+                  }" placeholder="/videos/episode.mp4">
+                </div>
+                <button type="button" class="btn btn-danger" onclick="removeEditEpisode(this)">Remove Episode</button>
+                <hr>
+              `;
+              container.appendChild(episodeDiv);
+            });
+          }
+        } catch (error) {
+          console.error("Error loading episodes:", error);
+        }
+      }
+
+      document
+        .getElementById("edit-content-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const contentId = document.getElementById("edit-content-id").value;
+          const type = document.getElementById("edit-content-type").value;
+          const formData = {
+            slug: document.getElementById("edit-content-slug").value,
+            title: document.getElementById("edit-content-title").value,
+            description: document.getElementById("edit-content-description")
+              .value,
+            year: parseInt(document.getElementById("edit-content-year").value),
+            type: type,
+            duration:
+              type === "movie"
+                ? parseInt(
+                    document.getElementById("edit-content-duration").value
+                  )
+                : null,
+            genre: document.getElementById("edit-content-genre").value,
+            poster_url: document.getElementById("edit-content-poster").value,
+            trailer_url:
+              type === "movie"
+                ? document.getElementById("edit-content-trailer").value
+                : null,
+            seasons: [],
+          };
+
+          // Collect seasons data if series
+          if (type === "series") {
+            const seasonItems = document.querySelectorAll(
+              "#edit-seasons-container .edit-season-item"
+            );
+            seasonItems.forEach((seasonDiv) => {
+              const season = {
+                season_number: parseInt(
+                  seasonDiv.querySelector(".edit-season-number").value
+                ),
+                title: seasonDiv.querySelector(".edit-season-title").value,
+                description: seasonDiv.querySelector(".edit-season-description")
+                  .value,
+                year:
+                  parseInt(
+                    seasonDiv.querySelector(".edit-season-year").value
+                  ) || null,
+                trailer_url: seasonDiv.querySelector(".edit-season-trailer")
+                  .value,
+                episodes: [],
+              };
+
+              const episodeItems =
+                seasonDiv.querySelectorAll(".edit-episode-item");
+              episodeItems.forEach((episodeDiv) => {
+                const episode = {
+                  episode_number: parseInt(
+                    episodeDiv.querySelector(".edit-episode-number").value
+                  ),
+                  title: episodeDiv.querySelector(".edit-episode-title").value,
+                  description: episodeDiv.querySelector(
+                    ".edit-episode-description"
+                  ).value,
+                  duration: parseInt(
+                    episodeDiv.querySelector(".edit-episode-duration").value
+                  ),
+                  video_url: episodeDiv.querySelector(".edit-episode-video")
+                    .value,
+                };
+                season.episodes.push(episode);
+              });
+
+              formData.seasons.push(season);
+            });
+          }
+
+          try {
+            const response = await fetch(`/api/admin/movies/${contentId}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(formData),
+            });
+            if (response.ok) {
+              alert("Content updated successfully");
+              closeModal("edit-content-modal");
+              loadContent();
+            } else {
+              const error = await response.json();
+              alert("Error: " + error.message);
+            }
+          } catch (error) {
+            alert("Error updating content");
+          }
+        });
+
+      function logout() {
+        fetch("/api/logout", { method: "POST" }).then(() => {
+          window.location.href = "/html/index.html";
+        });
+      }
+
+      // Initialize
+      checkAdmin();
+    </script>
+  </body>
+</html>

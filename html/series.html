@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>CineList - Series</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <style>
+      /* =========================
+   PAGE BASE
+========================= */
+
+.movies-page {
+  margin: 0;
+  background: black;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+/* =========================
+   HERO VIDEO
+========================= */
+
+.hero {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.hero video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.1),
+    rgba(0, 0, 0, 0.7),
+    rgba(0, 0, 0, 1)
+  );
+}
+
+.hero-content {
+  position: absolute;
+  bottom: 20%;
+  left: 8%;
+  max-width: 600px;
+  z-index: 2;
+}
+
+.hero-content h1 {
+  font-size: 3.5rem;
+  margin-bottom: 10px;
+}
+
+.hero-content p {
+  font-size: 1.1rem;
+  color: #ddd;
+  line-height: 1.5;
+}
+
+/* =========================
+   MOVIES SECTION
+========================= */
+
+.movies-section {
+  padding: 60px 0;
+  background: black;
+}
+
+.movies-section h2 {
+  margin-left: 80px;
+  margin-bottom: 20px;
+}
+
+/* =========================
+   MOVIE GRID
+========================= */
+
+.grid {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 25px;
+  padding: 0 60px;
+}
+
+/* =========================
+   MOVIE CARD
+========================= */
+
+.cc {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.cc:hover {
+  transform: scale(1.12);
+  z-index: 10;
+}
+
+.cc img {
+  width: 100%;
+  border-radius: 8px;
+  display: block;
+}
+
+/* =========================
+   CARD INFO
+========================= */
+
+.cc {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  height: 270px;        /* 🔑 FIXED HEIGHT */
+  overflow: hidden;    /* 🔑 HIDE OVERFLOW */
+  border-radius: 8px;
+}
+
+.cc:hover {
+  transform: scale(1.12);
+  z-index: 10;
+}
+
+/* Poster image */
+.cc img {
+  width: 100%;
+  height: 100%;        /* 🔑 MATCH CARD HEIGHT */
+  object-fit: cover;  /* 🔑 KEEP PROPORTION */
+  display: block;
+}
+
+/*Navbar styling*/
+.navbar {
+
+    height: 25px;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: transparent;
+    transition: background 0.3s ease;
+
+    z-index: 10;
+
+}
+
+.navbar.scrolled {
+    background: black;
+
+}
+
+.navbar .logo {
+    cursor: pointer;
+    width: 200px;
+    text-align: center;
+    font-family: 'poppins', sans-serif;
+    color: white;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 40px;
+}
+
+.logo img {
+    width: 150px;
+}
+
+.navbar ul {
+
+    list-style: none;
+    width: 30%;
+    gap: 2rem;
+    display: flex;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar ul li a {
+    font-family: "poppins", sans-serif;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.navbar ul li a:hover {
+    text-decoration: underline;
+    color: red;
+}
+
+.navbar ul li a.active {
+    text-decoration: underline;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.search-btn,
+.login-btn {
+    margin-right: 40px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.search-btn:hover,
+.login-btn:hover {
+    color: red;
+}
+
+
+    </style>
+  </head>
+
+  <body class="movies-page">
+    <nav class="navbar">
+      <div class="logo"><img src="/assets/img/logo.png" alt="" /></div>
+
+      <ul>
+        <li><a href="/html/movies.html">MOVIES</a></li>
+        <li><a href="/html/series.html" class="active">SERIES</a></li>
+        <li><a href="/html/mylist.html">MY LIST</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <input type="text" id="search-input" placeholder="Search movies/series..." style="display: none; padding: 8px; border: 1px solid #444; border-radius: 4px; background: #222; color: white; width: 200px;" />
+        <button class="search-btn" id="search-btn">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <a href="/html/myprofile.html" class="login-btn"
+          ><i class="fa-solid fa-user"></i> MyProfile</a
+        >
+      </div>
+    </nav>
+
+    <div id="search-dropdown" style="display:none; position:absolute; top:60px; right:20px; background:#222; border:1px solid #444; border-radius:4px; max-height:300px; overflow-y:auto; width:250px; z-index:10;"></div>
+
+  <!-- HERO SECTION -->
+  <!-- <section class="hero">
+    <video autoplay muted loop playsinline>
+      <source src="/videos/hero-video.mp4" type="video/mp4" />
+    </video>
+
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+      <h1>Superman</h1>
+      <p>
+        Born on Krypton, Kal-El becomes Superman — the protector of humanity.
+      </p>
+    </div>
+  </section> -->
+
+  <!-- MOVIES SECTION -->
+  <section class="movies-section">
+    <h2>Trending Series</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+
+</body>
+
+
+    <script>
+      // Check if logged in
+      (async () => {
+        try {
+          const res = await fetch('/api/me');
+          if (!res.ok) {
+            location.href = '/html/index.html';
+            return;
+          }
+        } catch {
+          location.href = '/html/index.html';
+          return;
+        }
+        // Now fetch series
+        fetchSeries();
+      })();
+
+      async function fetchSeries() {
+        const res = await fetch("/api/movies?type=series");
+        const series = await res.json();
+        const grid = document.getElementById("grid");
+        series.forEach((s) => {
+          grid.innerHTML += `
+            <div class="cc" onclick="openSeries('${s.slug}')">
+              <img src="${s.poster_url}">
+              <div class="info">
+                <strong>${s.title}</strong><br>
+                ⭐ ${s.averageRating || 0}
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      function openSeries(slug) {
+        location.href = `series-details.html?movie=${slug}`;
+      }
+
+      // Search functionality
+      const searchBtn = document.getElementById('search-btn');
+      const searchInput = document.getElementById('search-input');
+      const searchDropdown = document.getElementById('search-dropdown');
+
+      let searchTimeout;
+
+      searchBtn.addEventListener('click', () => {
+        const isVisible = searchInput.style.display !== 'none';
+        if (isVisible) {
+          searchInput.style.display = 'none';
+          searchDropdown.style.display = 'none';
+        } else {
+          searchInput.style.display = 'inline-block';
+          searchInput.focus();
+        }
+      });
+
+      searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        const query = searchInput.value.trim();
+        
+        if (!query) {
+          searchDropdown.style.display = 'none';
+          return;
+        }
+        
+        searchTimeout = setTimeout(async () => {
+          try {
+            const res = await fetch(`/api/movies?search=${encodeURIComponent(query)}`);
+            const results = await res.json();
+            displaySearchResults(results);
+          } catch (err) {
+            console.error(err);
+          }
+        }, 300); // 300ms debounce
+      });
+
+      function displaySearchResults(results) {
+        searchDropdown.innerHTML = '';
+        if (results.length === 0) {
+          searchDropdown.innerHTML = '<div style="padding:10px; color:#aaa;">No results found</div>';
+        } else {
+          results.forEach(item => {
+            const div = document.createElement('div');
+            div.style.padding = '10px';
+            div.style.cursor = 'pointer';
+            div.style.borderBottom = '1px solid #444';
+            div.innerHTML = `<strong>${item.title}</strong> (${item.type})`;
+            div.addEventListener('click', () => {
+              if (item.type === 'series') {
+                location.href = `/html/series-details.html?movie=${item.slug}`;
+              } else {
+                location.href = `/html/movies-details.html?movie=${item.slug}`;
+              }
+              searchInput.style.display = 'none';
+              searchDropdown.style.display = 'none';
+            });
+            searchDropdown.appendChild(div);
+          });
+        }
+        searchDropdown.style.display = 'block';
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Series Details - CineList</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "poppins", sans-serif;
+      }
+      body {
+        background-color: #0f1419;
+        color: #fff;
+        line-height: 1.6;
+      }
+      .navbar {
+        height: 25px;
+        position: fixed;
+        top: 0;
+        width: 100%;
+        padding: 28px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: transparent;
+        transition: background 0.3s ease;
+        z-index: 10;
+      }
+      .navbar.scrolled {
+        background: black;
+      }
+      .navbar .logo {
+        cursor: pointer;
+        width: 200px;
+        text-align: center;
+        font-family: "poppins", sans-serif;
+        color: white;
+        text-decoration: none;
+        font-weight: 900;
+        font-size: 40px;
+      }
+      .logo img {
+        width: 150px;
+      }
+      .navbar ul {
+        list-style: none;
+        width: 30%;
+        gap: 2rem;
+        display: flex;
+        margin: 0;
+        padding: 0;
+      }
+      .navbar ul li a {
+        font-family: "poppins", sans-serif;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+        transition: 0.3s;
+      }
+      .navbar ul li a:hover {
+        text-decoration: underline;
+        color: red;
+      }
+      .navbar ul li a.active {
+        text-decoration: underline;
+      }
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .search-btn {
+        background: transparent;
+        border: none;
+        color: #ddd;
+        font-size: 18px;
+        cursor: pointer;
+        transition: color 0.3s;
+      }
+      .search-btn:hover {
+        color: #e50914;
+      }
+      .login-btn {
+        margin-right: 40px;
+        background: none;
+        border: none;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .login-btn:hover {
+        color: red;
+      }
+
+      .movie-details {
+        width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+      .details-container {
+        display: flex;
+        gap: 40px;
+        margin-bottom: 50px;
+      }
+      .poster-section {
+        width: 350px;
+      }
+      .poster-section img {
+        width: 100%;
+        border-radius: 8px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+      }
+      .info-section {
+        flex: 1;
+      }
+      .movie-title {
+        font-size: 42px;
+        margin-bottom: 15px;
+      }
+      .movie-meta {
+        display: flex;
+        gap: 25px;
+        margin-bottom: 25px;
+        color: #aaa;
+      }
+      .rating {
+        color: #ffc107;
+      }
+      .movie-overview {
+        margin-bottom: 30px;
+        line-height: 1.7;
+        font-size: 16px;
+      }
+      .details-grid {
+        display: grid;
+        grid-template-columns: 300px 300px;
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+      .detail-item strong {
+        color: #e50914;
+        display: block;
+        margin-bottom: 8px;
+        font-size: 16px;
+      }
+      .detail-item span {
+        font-size: 15px;
+      }
+      .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+      }
+      .btn {
+        padding: 14px 28px;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn.play {
+        background-color: #e50914;
+        color: white;
+      }
+      .btn.play:hover {
+        background-color: #b8070f;
+      }
+      .btn.info {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+      }
+      .btn.info:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+      }
+      .similar-movies {
+        margin: 50px 0 60px;
+      }
+      .movie-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 25px;
+      }
+      .movie-card {
+        background: #1a1f2e;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+        cursor: pointer;
+      }
+      .movie-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+      }
+      .movie-poster {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+      }
+      .movie-info {
+        padding: 20px;
+      }
+      .movie-title-small {
+        font-size: 18px;
+        margin-bottom: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .movie-meta-small {
+        display: flex;
+        justify-content: space-between;
+        color: #aaa;
+        font-size: 14px;
+      }
+      footer {
+        background: #0a0e14;
+        padding: 40px 0;
+        margin-top: 60px;
+      }
+      .footer-content {
+        width: 1200px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .footer-content p {
+        margin-bottom: 10px;
+        color: #aaa;
+      }
+      .footer-content a {
+        color: #aaa;
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+      .footer-content a:hover {
+        color: #e50914;
+      }
+      .loading {
+        text-align: center;
+        padding: 50px;
+        font-size: 20px;
+      }
+      .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 4px;
+        text-decoration: none;
+        margin-bottom: 25px;
+        transition: background 0.3s;
+        font-size: 15px;
+      }
+      .back-button:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      /* Seasons section */
+      .seasons-section {
+        margin-top: 50px;
+      }
+      .seasons-section summary {
+        cursor: pointer;
+        font-size: 24px;
+        margin-bottom: 20px;
+        color: #e50914;
+      }
+      .season-details summary {
+        cursor: pointer;
+        font-size: 20px;
+        margin: 10px 0;
+        color: #fff;
+      }
+      .episode-item {
+        padding: 10px;
+        margin: 5px 0;
+        background: #333;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+      .episode-item:hover {
+        background: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="logo"><img src="/assets/img/logo.png" alt="CineList" /></div>
+      <ul>
+        <li><a href="/html/movies.html">MOVIES</a></li>
+        <li><a href="/html/series.html" class="active">SERIES</a></li>
+        <li><a href="/html/mylist.html">MY LIST</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="search-btn">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <a href="/html/myprofile.html" class="login-btn"
+          ><i class="fa-solid fa-user"></i> MyProfile</a
+        >
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="movie-details">
+      <a href="/html/series.html" class="back-button"
+        ><i class="fa-solid fa-arrow-left"></i> Back to Series</a
+      >
+      <div class="loading" id="loading">Loading series details...</div>
+      <div class="details-container" id="movie-details" style="display: none">
+        <div class="poster-section">
+          <img id="movie-poster" src="" alt="Series Poster" />
+        </div>
+        <div class="info-section">
+          <h2 class="movie-title" id="movie-title"></h2>
+          <div class="movie-meta" id="movie-meta"></div>
+          <p class="movie-overview" id="movie-overview"></p>
+          <div class="details-grid" id="movie-info"></div>
+          <div class="action-buttons">
+            <button class="btn info" id="add-to-list-btn">
+              <i class="fa-solid fa-plus"></i> Add to List
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seasons Section -->
+      <section
+        class="seasons-section"
+        id="seasons-section"
+        style="display: none"
+      >
+        <details>
+          <summary>Seasons</summary>
+          <div id="seasons-list"></div>
+        </details>
+      </section>
+
+      <!-- Similar Series -->
+      <section class="similar-movies">
+        <h2 class="section-title">Similar Series</h2>
+        <div class="movie-grid" id="similar-movies"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <p>© 2025 CineList — All rights reserved.</p>
+        <p><a href="#">About</a> | <a href="#">Contact</a></p>
+      </div>
+    </footer>
+
+    <!-- Script -->
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      // `series.html` navigates using `?movie=...` so read that param
+      const slug = urlParams.get("movie");
+      console.log("Slug from URL:", slug);
+
+      // Fetch current user
+      let userId = null;
+      (async () => {
+        try {
+          const meRes = await fetch("/api/me");
+          if (meRes.ok) {
+            const me = await meRes.json();
+            userId = me.userId;
+          } else {
+            // Not logged in, redirect to index
+            location.href = "/html/index.html";
+            return;
+          }
+        } catch (err) {
+          console.error("Failed to fetch user:", err);
+          location.href = "/html/index.html";
+          return;
+        }
+        // Now fetch series
+        fetchSeries();
+      })();
+
+      function updateButtonText(btn, inList) {
+        if (inList) {
+          btn.innerHTML = '<i class="fa-solid fa-check"></i> Remove from List';
+        } else {
+          btn.innerHTML = '<i class="fa-solid fa-plus"></i> Add to List';
+        }
+      }
+
+      async function fetchSeries() {
+        const loading = document.getElementById("loading");
+        const details = document.getElementById("movie-details");
+        const seasonsSection = document.getElementById("seasons-section");
+
+        try {
+          console.log("Fetching series with slug:", slug);
+          const res = await fetch(`/api/movies/${slug}`);
+          console.log("Fetch response status:", res.status);
+          if (!res.ok) {
+            if (res.status === 404) {
+              loading.innerText = "Series not found.";
+            } else {
+              loading.innerText = "Error loading series.";
+            }
+            return;
+          }
+
+          const series = await res.json();
+          console.log("Fetched series:", series);
+
+          if (!series || !series.id) {
+            loading.innerText = "Series not found.";
+            return;
+          }
+
+          // Check user login
+          let userId = null;
+          try {
+            const userRes = await fetch("/api/me");
+            if (userRes.ok) {
+              const user = await userRes.json();
+              userId = user.userId;
+            }
+          } catch (e) {
+            // Not logged in
+          }
+
+          // Fill details
+          document.getElementById("movie-poster").src = series.poster_url;
+          document.getElementById("movie-title").innerText = series.title;
+          document.getElementById("movie-meta").innerHTML = `
+            <span>${series.year}</span>
+            <span class="rating"><i class="fa-solid fa-star"></i> ${parseFloat(
+              series.averageRating
+            ).toFixed(1)}</span>
+          `;
+          document.getElementById("movie-overview").innerText =
+            series.description;
+          document.getElementById("movie-info").innerHTML = `
+            <div class="detail-item"><strong>Genre</strong><span>${series.genre}</span></div>
+            <div class="detail-item"><strong>Type</strong><span>${series.type}</span></div>
+            <div class="detail-item"><strong>Ratings Count</strong><span id="rating-count">${series.rating_count}</span></div>
+            <div class="detail-item">
+              <strong>Your Rating (0-10)</strong>
+              <input type="number" id="user-rating" min="0" max="10" step="0.1" style="width:60px">
+              <button id="submit-rating" class="btn info">Rate</button>
+            </div>
+          `;
+          details.style.display = "flex";
+          seasonsSection.style.display = "block";
+          loading.style.display = "none";
+
+          // Fetch and display seasons
+          const seasonsRes = await fetch(`/api/series/${slug}/seasons`);
+          const seasons = await seasonsRes.json();
+          const seasonsList = document.getElementById("seasons-list");
+          seasonsList.innerHTML = "";
+          seasons.forEach((season) => {
+            const seasonDetails = document.createElement("details");
+            seasonDetails.className = "season-details";
+            seasonDetails.innerHTML = `
+              <summary>Season ${season.season_number}</summary>
+              <div class="episodes-list" id="episodes-${season.id}"></div>
+            `;
+            seasonsList.appendChild(seasonDetails);
+
+            // Fetch episodes when season is opened
+            seasonDetails.addEventListener("toggle", async () => {
+              if (seasonDetails.open) {
+                const episodesRes = await fetch(
+                  `/api/seasons/${season.id}/episodes`
+                );
+                const episodes = await episodesRes.json();
+                const episodesList = document.getElementById(
+                  `episodes-${season.id}`
+                );
+                episodesList.innerHTML = "";
+                episodes.forEach((episode) => {
+                  const episodeDiv = document.createElement("div");
+                  episodeDiv.className = "episode-item";
+                  episodeDiv.innerHTML = `Episode ${episode.episode_number} (${episode.title})`;
+                  episodeDiv.onclick = () => playEpisode(episode.id);
+                  episodesList.appendChild(episodeDiv);
+                });
+              }
+            });
+          });
+
+          // Rating submission
+          if (userId) {
+            document
+              .getElementById("submit-rating")
+              .addEventListener("click", async () => {
+                const rating = parseFloat(
+                  document.getElementById("user-rating").value
+                );
+                if (isNaN(rating) || rating < 0 || rating > 10)
+                  return alert("Enter rating 0-10");
+
+                const res = await fetch(`/api/movies/${series.id}/rate`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ rating }),
+                });
+                const result = await res.json();
+
+                if (result.averageRating !== undefined) {
+                  document.querySelector(
+                    ".movie-meta .rating"
+                  ).innerHTML = `<i class="fa-solid fa-star"></i> ${parseFloat(
+                    result.averageRating
+                  ).toFixed(1)}`;
+                  document.getElementById("rating-count").innerText =
+                    result.ratingCount;
+                  alert("Rating submitted!");
+                } else {
+                  alert(result.message || "Error submitting rating");
+                }
+              });
+          } else {
+            // Hide rating if not logged in
+            document.getElementById("user-rating").style.display = "none";
+            document.getElementById("submit-rating").style.display = "none";
+          }
+
+          // Add to list functionality
+          const addToListBtn = document.getElementById("add-to-list-btn");
+          if (userId) {
+            // Check if in list
+            const checkRes = await fetch(
+              `/api/check-in-list/${userId}/${series.id}`
+            );
+            const checkData = await checkRes.json();
+            updateButtonText(addToListBtn, checkData.inList);
+
+            addToListBtn.onclick = async () => {
+              addToListBtn.disabled = true;
+              addToListBtn.innerHTML = "Loading...";
+              const res = await fetch("/api/add-to-list", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ movieId: series.id }),
+              });
+              const result = await res.json();
+              if (result.success) {
+                updateButtonText(addToListBtn, result.action === "added");
+                alert(
+                  result.action === "added"
+                    ? "Added to list!"
+                    : "Removed from list!"
+                );
+              } else {
+                alert(result.message || "Error");
+              }
+              addToListBtn.disabled = false;
+            };
+          } else {
+            addToListBtn.style.display = "none";
+          }
+        } catch (err) {
+          console.error(err);
+          loading.innerText = "Error loading series.";
+        }
+      }
+
+      function playEpisode(episodeId) {
+        location.href = `/html/watch.html?episode=${episodeId}`;
+      }
+    </script>
+  </body>
+</html>

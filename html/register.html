@@ -1,0 +1,85 @@
+stylee<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CineList - Register</title>
+    <link rel="stylesheet" href="/css/stylee.css" />
+    <link rel="shortcut icon" href="/assets/img/newlogo.png" type="image/png" />
+    <style>
+      .form-container {
+        max-width: 450px;
+        margin: 50px auto;
+        padding: 40px;
+        background-color: rgba(0, 0, 0, 0.75);
+        border-radius: 4px;
+        color: white;
+        min-height: 500px;
+        position: relative;
+        z-index: 100;
+      }
+      .form-container h2 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 28px;
+      }
+      .form-container input {
+        display: block;
+        width: 100%;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        background: #333;
+        border: none;
+        border-radius: 4px;
+        color: white;
+        font-size: 16px;
+      }
+      .form-container button {
+        width: 100%;
+        margin-top: 24px;
+      }
+      .form-help {
+        margin-top: 20px;
+        color: #737373;
+        font-size: 16px;
+      }
+      .form-help a {
+        color: white;
+        text-decoration: none;
+      }
+      .form-help a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body class="main">
+    <nav>
+      <span>
+        <a href="/html/index.html">
+          <img src="/assets/img/logo.png" alt="CineList Logo" />
+        </a>
+      </span>
+    </nav>
+
+    <div class="box"></div>
+    <div class="form-container">
+      <h2>Register</h2>
+      <form id="register-form">
+        <input type="email" name="email" placeholder="Email" required />
+        <input
+          type="password"
+          name="password"
+          placeholder="Password"
+          required
+        />
+        <button type="submit" class="btn-red" style="padding: 15px 0">
+          Sign Up
+        </button>
+      </form>
+      <div class="form-help">
+        Already a member? <a href="/html/login.html">Sign In now.</a>
+      </div>
+    </div>
+    <script src="/javascript/app.js"></script>
+  </body>
+</html>
